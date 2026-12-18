@@ -13,6 +13,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { fetchAdminConversations } from '../services/chatService';
 import { connectSocket } from '../services/socket';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatRelative = (iso) => {
   if (!iso) return '';
@@ -30,6 +31,7 @@ const formatRelative = (iso) => {
 };
 
 const AdminChatListScreen = ({ navigation }) => {
+  const headerPadding = useHeaderPadding();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -123,7 +125,7 @@ const AdminChatListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -174,7 +176,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

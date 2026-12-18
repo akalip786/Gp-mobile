@@ -1,27 +1,32 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AuthContext } from '../contexts/AuthContext';
+import { PARTY_NAME, PARTY_SLOGAN } from '../config/membership';
 import theme from '../config/theme';
 
 const LoginScreen = ({ navigation }) => {
   const { signIn, continueAsGuest } = useContext(AuthContext);
-  const [email, setEmail] = useState('');
+  const insets = useSafeAreaInsets();
+  const passwordRef = useRef(null);
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      setError('Please enter both email and password.');
+    const id = identifier.trim();
+    if (!id || !password) {
+      setError('Please enter your CNIC number and password.');
       return;
     }
     setLoading(true);
     setError('');
 
     try {
-      await signIn({ email, password });
+      await signIn(id.includes('@') ? { email: id, password } : { identifier: id, password });
     } catch (err) {
       setError(err?.toString() || 'Unable to login.');
     } finally {
@@ -43,10 +48,10 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + theme.spacing.sm }]} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.title}>GREATER PAKISTAN</Text>
-          <Text style={styles.subtitle}>The digital voice of the common people</Text>
+          <Text style={styles.title}>🇵🇰 {PARTY_NAME}</Text>
+          <Text style={styles.subtitle}>{PARTY_SLOGAN}</Text>
         </View>
 
         <View style={styles.card}>
@@ -63,14 +68,17 @@ const LoginScreen = ({ navigation }) => {
           <Text style={styles.separator}>OR SECURE CREDENTIALS</Text>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Official Email</Text>
+            <Text style={styles.label}>CNIC Number or Email</Text>
             <TextInput
               style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
+              value={identifier}
+              onChangeText={setIdentifier}
               autoCapitalize="none"
-              placeholder="citizen@pk.com"
+              autoCorrect={false}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              placeholder="35102-1234567-1"
               placeholderTextColor={theme.colors.textLow}
             />
           </View>
@@ -79,6 +87,7 @@ const LoginScreen = ({ navigation }) => {
             <Text style={styles.label}>Password</Text>
             <View style={styles.passwordWrap}>
               <TextInput
+                ref={passwordRef}
                 style={[styles.input, styles.passwordInput]}
                 value={password}
                 onChangeText={setPassword}

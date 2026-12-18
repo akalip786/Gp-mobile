@@ -5,6 +5,8 @@ import { AuthContext } from '../contexts/AuthContext';
 import LoginScreen from '../screens/LoginScreen';
 import RoleSelectScreen from '../screens/RoleSelectScreen';
 import SignupScreen from '../screens/SignupScreen';
+import MemberFormScreen from '../screens/MemberFormScreen';
+import LeaderFormScreen from '../screens/LeaderFormScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import NewsListScreen from '../screens/NewsListScreen';
@@ -37,6 +39,8 @@ const AppNavigator = () => {
           <>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="MemberForm" component={MemberFormScreen} />
+            <Stack.Screen name="LeaderForm" component={LeaderFormScreen} />
             <Stack.Screen name="NewsList" component={NewsListScreen} />
             <Stack.Screen name="NewsDetail" component={NewsDetailScreen} />
             <Stack.Screen name="PressList" component={PressListScreen} />
@@ -71,6 +75,7 @@ const AppNavigator = () => {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
             <Stack.Screen name="Signup" component={SignupScreen} />
+            <Stack.Screen name="ContentPage" component={ContentPageScreen} />
           </>
         )}
       </Stack.Navigator>

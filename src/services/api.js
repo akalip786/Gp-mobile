@@ -21,7 +21,9 @@ apiClient.interceptors.request.use(async (config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    const details = error.response?.data?.error?.details;
     const message =
+      (Array.isArray(details) && details[0]?.message) ||
       error.response?.data?.error?.message ||
       error.response?.data?.message ||
       error.message ||

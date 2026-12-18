@@ -8,20 +8,23 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AuthContext } from '../contexts/AuthContext';
+import { isApprovedMember as checkApprovedMember } from '../utils/membership';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const ROLE_LABEL = {
   supporter: 'SUPPORTER',
   member: 'MEMBER',
+  leader: 'LEADER',
   admin: 'ADMIN',
 };
 
 const ProfileScreen = ({ navigation }) => {
-  const { user, updateProfile, applyForMembership, refreshProfile } = useContext(AuthContext);
+  const { user, updateProfile, refreshProfile } = useContext(AuthContext);
+  const headerPadding = useHeaderPadding();
 
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -29,11 +32,7 @@ const ProfileScreen = ({ navigation }) => {
   const [province, setProvince] = useState(user?.province || '');
   const [district, setDistrict] = useState(user?.district || '');
 
-  const [referralCode, setReferralCode] = useState('');
-  const [applyDistrict, setApplyDistrict] = useState(user?.district || '');
-
   const [savingProfile, setSavingProfile] = useState(false);
-  const [applying, setApplying] = useState(false);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
 
@@ -43,16 +42,15 @@ const ProfileScreen = ({ navigation }) => {
     setCity(user?.city || '');
     setProvince(user?.province || '');
     setDistrict(user?.district || '');
-    setApplyDistrict(user?.district || '');
   }, [user]);
 
-  const isApprovedMember = user?.role === 'member' && user?.membershipStatus === 'approved';
+  const isApprovedMember = checkApprovedMember(user);
   const isPending = user?.membershipStatus === 'pending';
   const canApplyForMembership = !isApprovedMember && !isPending && user?.role !== 'admin';
 
   const roleLabel = useMemo(() => {
     if (isPending) return 'MEMBER · PENDING';
-    if (isApprovedMember) return 'MEMBER';
+    if (isApprovedMember) return ROLE_LABEL[user.role];
     return ROLE_LABEL[user?.role] || 'SUPPORTER';
   }, [isPending, isApprovedMember, user]);
 
@@ -83,43 +81,9 @@ const ProfileScreen = ({ navigation }) => {
     }
   };
 
-  const handleApplyMembership = async () => {
-    if (!applyDistrict.trim()) {
-      setError('District is required to apply for membership.');
-      return;
-    }
-    if (!referralCode.trim()) {
-      setError('Referral code is required.');
-      return;
-    }
-    setError('');
-    setFlash('');
-    setApplying(true);
-    try {
-      await applyForMembership({
-        district: applyDistrict.trim(),
-        referralCode: referralCode.trim().toUpperCase(),
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        city: city.trim(),
-        province: province.trim(),
-      });
-      setReferralCode('');
-      Alert.alert(
-        'Application Submitted',
-        'Your member application is under review. An admin will approve it shortly.',
-        [{ text: 'OK', onPress: () => navigation.goBack() }],
-      );
-    } catch (err) {
-      setError(err?.toString() || 'Unable to submit application.');
-    } finally {
-      setApplying(false);
-    }
-  };
-
   return (
     <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -160,6 +124,8 @@ const ProfileScreen = ({ navigation }) => {
 
           <Field label="Full Name" value={fullName} onChangeText={setFullName} />
           <Field label="Email (read-only)" value={user?.email || ''} editable={false} />
+          {user?.cnic ? <Field label="CNIC (read-only)" value={user.cnic} editable={false} /> : null}
+          {user?.username ? <Field label="User Name (read-only)" value={user.username} editable={false} /> : null}
           <Field label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           <Field label="City" value={city} onChangeText={setCity} />
           <Field label="Province" value={province} onChangeText={setProvince} />
@@ -192,26 +158,11 @@ const ProfileScreen = ({ navigation }) => {
           <View style={[styles.card, styles.cardUpgrade]}>
             <Text style={styles.sectionTitle}>Become a Member</Text>
             <Text style={styles.cardSubtitle}>
-              You need a referral code from an existing member to apply. Admin will review and approve.
+              You need your CNIC, a recent photo and a referral code from an existing member to apply. Admin will review and approve.
             </Text>
 
-            <Field label="District" value={applyDistrict} onChangeText={setApplyDistrict} />
-            <Field
-              label="Referral Code"
-              value={referralCode}
-              onChangeText={setReferralCode}
-              autoCapitalize="characters"
-              placeholder="e.g. AB12CDEF"
-            />
-
-            <TouchableOpacity
-              style={[styles.successButton, applying && styles.buttonDisabled]}
-              onPress={handleApplyMembership}
-              disabled={applying}
-            >
-              <Text style={styles.primaryButtonText}>
-                {applying ? 'Submitting…' : 'Submit Application'}
-              </Text>
+            <TouchableOpacity style={styles.successButton} onPress={() => navigation.navigate('MemberForm')}>
+              <Text style={styles.primaryButtonText}>Apply for Membership</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -219,7 +170,7 @@ const ProfileScreen = ({ navigation }) => {
         {isApprovedMember ? (
           <View style={[styles.card, styles.cardSuccess]}>
             <MaterialCommunityIcons name="check-decagram" size={22} color={theme.colors.success} />
-            <Text style={styles.memberTitle}>You are a member</Text>
+            <Text style={styles.memberTitle}>You are a {user.role}</Text>
             <Text style={styles.memberBody}>
               Share your referral code on Home to invite more members. At 1000 approved referrals
               you become a Future Leader.
@@ -227,6 +178,26 @@ const ProfileScreen = ({ navigation }) => {
             {typeof user?.referralCount === 'number' ? (
               <Text style={styles.memberStat}>{user.referralCount} approved referrals so far</Text>
             ) : null}
+          </View>
+        ) : null}
+
+        {isApprovedMember && user?.role !== 'leader' ? (
+          <View style={[styles.card, styles.cardUpgrade]}>
+            <Text style={styles.sectionTitle}>Become a Leader</Text>
+            {user?.leaderStatus === 'pending' ? (
+              <Text style={styles.cardSubtitle}>An admin is reviewing your leader application.</Text>
+            ) : (
+              <>
+                <Text style={styles.cardSubtitle}>
+                  {user?.leaderStatus === 'rejected'
+                    ? 'Your last application was not approved. You can apply again.'
+                    : 'Share your goals, skills and experience to apply for a leadership role.'}
+                </Text>
+                <TouchableOpacity style={styles.successButton} onPress={() => navigation.navigate('LeaderForm')}>
+                  <Text style={styles.primaryButtonText}>Apply as Leader</Text>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         ) : null}
       </ScrollView>

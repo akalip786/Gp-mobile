@@ -2,20 +2,16 @@ import React, { useContext, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AuthContext } from '../contexts/AuthContext';
+import MemberFormScreen from './MemberFormScreen';
 import theme from '../config/theme';
 
-const SignupScreen = ({ navigation, route }) => {
-  const role = route?.params?.role === 'member' ? 'member' : 'supporter';
-  const isMember = role === 'member';
-
+const SupporterSignup = ({ navigation }) => {
   const { signUp } = useContext(AuthContext);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
   const [province, setProvince] = useState('');
-  const [district, setDistrict] = useState('');
-  const [referralCode, setReferralCode] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,10 +20,6 @@ const SignupScreen = ({ navigation, route }) => {
   const handleSignup = async () => {
     if (!fullName || !email || !phone || !city || !province || !password) {
       setError('Please complete all registration fields.');
-      return;
-    }
-    if (isMember && !district) {
-      setError('District is required for member registration.');
       return;
     }
     if (password.length < 8) {
@@ -39,14 +31,7 @@ const SignupScreen = ({ navigation, route }) => {
     setError('');
 
     try {
-      const payload = { fullName, email, phone, city, province, password, role };
-      if (isMember) {
-        payload.district = district;
-        if (referralCode.trim()) {
-          payload.referralCode = referralCode.trim().toUpperCase();
-        }
-      }
-      await signUp(payload);
+      await signUp({ fullName, email, phone, city, province, password, role: 'supporter' });
     } catch (err) {
       setError(err?.toString() || 'Unable to create account.');
     } finally {
@@ -58,11 +43,9 @@ const SignupScreen = ({ navigation, route }) => {
     <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.title}>{isMember ? 'JOIN AS MEMBER' : 'JOIN AS SUPPORTER'}</Text>
+          <Text style={styles.title}>JOIN AS SUPPORTER</Text>
           <Text style={styles.subtitle}>
-            {isMember
-              ? 'Submit your member application. An admin will review it before unlocking member-only features.'
-              : 'Browse news, press conferences, events, and the party manifesto as a supporter.'}
+            Browse news, press conferences, events, and the party manifesto as a supporter.
           </Text>
         </View>
 
@@ -104,27 +87,6 @@ const SignupScreen = ({ navigation, route }) => {
             <TextInput style={styles.input} value={province} onChangeText={setProvince} placeholder="Province" placeholderTextColor={theme.colors.textLow} />
           </View>
 
-          {isMember ? (
-            <>
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>District</Text>
-                <TextInput style={styles.input} value={district} onChangeText={setDistrict} placeholder="District" placeholderTextColor={theme.colors.textLow} />
-              </View>
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Referral Code (optional)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={referralCode}
-                  onChangeText={setReferralCode}
-                  autoCapitalize="characters"
-                  placeholder="If you were invited by a member"
-                  placeholderTextColor={theme.colors.textLow}
-                />
-              </View>
-            </>
-          ) : null}
-
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Password</Text>
             <View style={styles.passwordWrap}>
@@ -154,7 +116,7 @@ const SignupScreen = ({ navigation, route }) => {
 
           <TouchableOpacity style={styles.primaryButton} onPress={handleSignup} disabled={loading}>
             <Text style={styles.primaryButtonText}>
-              {loading ? 'Submitting...' : isMember ? 'SUBMIT APPLICATION' : 'SIGN UP'}
+              {loading ? 'Submitting...' : 'SIGN UP'}
             </Text>
           </TouchableOpacity>
 
@@ -169,6 +131,10 @@ const SignupScreen = ({ navigation, route }) => {
     </KeyboardAvoidingView>
   );
 };
+
+// Members fill in the full membership form; supporters only need an account.
+const SignupScreen = (props) =>
+  props.route?.params?.role === 'member' ? <MemberFormScreen {...props} /> : <SupporterSignup {...props} />;
 
 const styles = StyleSheet.create({
   page: {

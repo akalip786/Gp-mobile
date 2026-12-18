@@ -13,10 +13,12 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { fetchPosts } from '../services/postService';
 import { useLanguage } from '../contexts/LanguageContext';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const PAGE_LIMIT = 15;
 
 const PostListScreen = ({ navigation, route }) => {
+  const headerPadding = useHeaderPadding();
   const { type, title } = route.params || {};
   const { loc } = useLanguage();
   const [items, setItems] = useState([]);
@@ -108,7 +110,7 @@ const PostListScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -161,7 +163,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

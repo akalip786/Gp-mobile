@@ -11,6 +11,17 @@ import {
   removeUser,
 } from './storage';
 
+// Multipart body for the member form: text fields, three images and the signature.
+const toMembershipForm = (fields, { signature, ...images }) => {
+  const form = new FormData();
+  Object.entries(fields).forEach(([name, value]) => form.append(name, value));
+  Object.entries(images).forEach(([name, image]) => form.append(name, image));
+  form.append('signature', signature);
+  return form;
+};
+
+const UPLOAD_OPTIONS = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 90000 };
+
 export const login = async (credentials) => {
   const response = await apiClient.post('/auth/login', credentials);
   const { token, user } = response.data.data;
@@ -20,8 +31,10 @@ export const login = async (credentials) => {
   return { token, user };
 };
 
-export const register = async (payload) => {
-  const response = await apiClient.post('/auth/register', payload);
+export const register = async (payload, documents) => {
+  const response = documents
+    ? await apiClient.post('/auth/register', toMembershipForm(payload, documents), UPLOAD_OPTIONS)
+    : await apiClient.post('/auth/register', payload);
   const { token, user } = response.data.data;
   await saveAuthToken(token);
   await saveAuthMode('authenticated');
@@ -63,8 +76,15 @@ export const updateProfile = async (updates) => {
   return user;
 };
 
-export const applyForMembership = async (payload) => {
-  const response = await apiClient.post('/auth/apply-member', payload);
+export const applyForLeadership = async (payload) => {
+  const response = await apiClient.post('/membership/leader', payload);
+  const { user, application } = response.data.data;
+  await saveUser(user);
+  return { user, application };
+};
+
+export const applyForMembership = async (payload, documents) => {
+  const response = await apiClient.post('/auth/apply-member', toMembershipForm(payload, documents), UPLOAD_OPTIONS);
   const { user, application } = response.data.data;
   await saveUser(user);
   return { user, application };

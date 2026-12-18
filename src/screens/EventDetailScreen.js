@@ -25,7 +25,9 @@ import {
   recordEventShare,
 } from '../services/eventService';
 import MemberExclusiveModal from '../components/MemberExclusiveModal';
+import { isApprovedMember as checkApprovedMember } from '../utils/membership';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatDateTime = (iso) => {
   if (!iso) return '';
@@ -41,6 +43,7 @@ const formatDateTime = (iso) => {
 };
 
 const EventDetailScreen = ({ navigation, route }) => {
+  const headerPadding = useHeaderPadding();
   const { id } = route.params || {};
   const { user, mode } = useContext(AuthContext);
 
@@ -55,7 +58,7 @@ const EventDetailScreen = ({ navigation, route }) => {
   const [commentText, setCommentText] = useState('');
   const [lockedVisible, setLockedVisible] = useState(false);
 
-  const isApprovedMember = user?.role === 'member' && user?.membershipStatus === 'approved';
+  const isApprovedMember = checkApprovedMember(user);
   const isAdmin = user?.role === 'admin';
   const canInteract = isApprovedMember || isAdmin;
 
@@ -179,7 +182,7 @@ const EventDetailScreen = ({ navigation, route }) => {
       style={styles.page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -321,7 +324,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

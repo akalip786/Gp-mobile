@@ -24,6 +24,7 @@ import {
 import { AuthContext } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatDate = (iso) => {
   if (!iso) return '';
@@ -229,15 +230,18 @@ const PostDetailScreen = ({ navigation, route }) => {
   );
 };
 
-const Header = ({ navigation }) => (
-  <View style={styles.header}>
-    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-      <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
-    </TouchableOpacity>
-    <Text style={styles.headerTitle}>Article</Text>
-    <View style={{ width: 28 }} />
-  </View>
-);
+const Header = ({ navigation }) => {
+  const headerPadding = useHeaderPadding();
+  return (
+    <View style={[styles.header, headerPadding]}>
+      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>Article</Text>
+      <View style={{ width: 28 }} />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: theme.colors.background },
@@ -245,7 +249,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.sm,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

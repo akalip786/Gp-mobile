@@ -22,6 +22,7 @@ import {
 } from '../services/chatService';
 import { connectSocket } from '../services/socket';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatTime = (iso) => {
   if (!iso) return '';
@@ -31,6 +32,7 @@ const formatTime = (iso) => {
 };
 
 const ChatScreen = ({ navigation, route }) => {
+  const headerPadding = useHeaderPadding();
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
   const conversationId = route.params?.conversationId || null;
@@ -166,7 +168,7 @@ const ChatScreen = ({ navigation, route }) => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -244,7 +246,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     gap: theme.spacing.sm,

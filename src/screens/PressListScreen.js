@@ -13,6 +13,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { fetchPressList } from '../services/pressService';
 import { extractYouTubeId, thumbnailUrlFromId } from '../utils/youtube';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatDate = (iso) => {
   if (!iso) return '';
@@ -24,6 +25,7 @@ const formatDate = (iso) => {
 const PAGE_LIMIT = 15;
 
 const PressListScreen = ({ navigation }) => {
+  const headerPadding = useHeaderPadding();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -113,7 +115,7 @@ const PressListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -166,7 +168,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

@@ -7,7 +7,9 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { fetchActiveQuotes } from '../services/quoteService';
 import FeatureTile from '../components/FeatureTile';
 import MemberExclusiveModal from '../components/MemberExclusiveModal';
+import { isApprovedMember as checkApprovedMember } from '../utils/membership';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const FEATURES = [
   { id: 'news', title: 'Read News', icon: 'newspaper-variant-outline', tint: '#E0F2FE', memberOnly: false },
@@ -26,6 +28,7 @@ const FEATURES = [
 
 const HomeScreen = ({ navigation }) => {
   const { user, mode, signOut, refreshProfile } = useContext(AuthContext);
+  const headerPadding = useHeaderPadding();
   const { lang, toggleLang, loc } = useLanguage();
   const [lockedVisible, setLockedVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,17 +73,18 @@ const HomeScreen = ({ navigation }) => {
     if (mode !== 'authenticated') return;
     navigation.navigate('Profile');
   }, [mode, navigation]);
-  const isApprovedMember = user?.role === 'member' && user?.membershipStatus === 'approved';
+  const isApprovedMember = checkApprovedMember(user);
   const isPending = user?.membershipStatus === 'pending';
   const isRejected = user?.membershipStatus === 'rejected';
 
   const badge = useMemo(() => {
     if (isGuest) return { label: 'GUEST MODE', tone: 'muted' };
+    if (isApprovedMember && user?.role === 'leader') return { label: 'LEADER', tone: 'success' };
     if (isApprovedMember) return { label: 'MEMBER', tone: 'success' };
     if (isPending) return { label: 'MEMBER · PENDING', tone: 'warn' };
     if (isRejected) return { label: 'SUPPORTER', tone: 'muted' };
     return { label: 'SUPPORTER', tone: 'muted' };
-  }, [isGuest, isApprovedMember, isPending, isRejected]);
+  }, [isGuest, isApprovedMember, isPending, isRejected, user?.role]);
 
   const avatarLetter = isGuest ? 'G' : (user?.fullName?.[0] || 'S').toUpperCase();
 
@@ -162,7 +166,7 @@ const HomeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity
           style={[styles.avatar, isGuest && styles.avatarGuest]}
           onPress={goToProfile}

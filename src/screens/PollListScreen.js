@@ -12,6 +12,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { fetchPolls, votePoll } from '../services/pollService';
 import { useLanguage } from '../contexts/LanguageContext';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const pct = (count, total) => (total > 0 ? Math.round((count / total) * 100) : 0);
 
@@ -73,6 +74,7 @@ const PollCard = ({ poll }) => {
 };
 
 const PollListScreen = ({ navigation }) => {
+  const headerPadding = useHeaderPadding();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,7 +99,7 @@ const PollListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -139,7 +141,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

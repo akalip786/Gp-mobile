@@ -13,6 +13,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { fetchPressItem } from '../services/pressService';
 import { extractYouTubeId } from '../utils/youtube';
 import theme from '../config/theme';
+import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const formatDate = (iso) => {
   if (!iso) return '';
@@ -22,6 +23,7 @@ const formatDate = (iso) => {
 };
 
 const PressDetailScreen = ({ navigation, route }) => {
+  const headerPadding = useHeaderPadding();
   const { id } = route.params || {};
   const { width } = useWindowDimensions();
   const [press, setPress] = useState(null);
@@ -51,7 +53,7 @@ const PressDetailScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
+      <View style={[styles.header, headerPadding]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
@@ -110,7 +112,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
     justifyContent: 'space-between',

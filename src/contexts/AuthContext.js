@@ -8,6 +8,7 @@ import {
   fetchProfile,
   updateProfile as apiUpdateProfile,
   applyForMembership as apiApplyForMembership,
+  applyForLeadership as apiApplyForLeadership,
 } from '../services/authService';
 import { disconnectSocket } from '../services/socket';
 
@@ -43,8 +44,14 @@ export const AuthProvider = ({ children }) => {
     return fresh;
   }, []);
 
-  const applyForMembership = useCallback(async (payload) => {
-    const { user: fresh, application } = await apiApplyForMembership(payload);
+  const applyForMembership = useCallback(async (payload, documents) => {
+    const { user: fresh, application } = await apiApplyForMembership(payload, documents);
+    setUser(fresh);
+    return { user: fresh, application };
+  }, []);
+
+  const applyForLeadership = useCallback(async (payload) => {
+    const { user: fresh, application } = await apiApplyForLeadership(payload);
     setUser(fresh);
     return { user: fresh, application };
   }, []);
@@ -79,8 +86,8 @@ export const AuthProvider = ({ children }) => {
     return { token, user: authUser };
   };
 
-  const signUp = async (payload) => {
-    const { token, user: authUser } = await apiRegister(payload);
+  const signUp = async (payload, documents) => {
+    const { token, user: authUser } = await apiRegister(payload, documents);
     setUser(authUser);
     setMode('authenticated');
     return { token, user: authUser };
@@ -100,7 +107,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, mode, loading, signIn, signUp, signOut, continueAsGuest, refreshProfile, updateProfile, applyForMembership }}>
+    <AuthContext.Provider value={{ user, mode, loading, signIn, signUp, signOut, continueAsGuest, refreshProfile, updateProfile, applyForMembership, applyForLeadership }}>
       {children}
     </AuthContext.Provider>
   );
