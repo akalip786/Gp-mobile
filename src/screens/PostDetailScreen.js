@@ -115,7 +115,7 @@ const PostDetailScreen = ({ navigation, route }) => {
   if (error || !post) {
     return (
       <View style={styles.page}>
-        <Header navigation={navigation} />
+        <Header navigation={navigation} title={route.params?.section} />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error || 'Post not found.'}</Text>
         </View>
@@ -127,7 +127,7 @@ const PostDetailScreen = ({ navigation, route }) => {
 
   return (
     <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Header navigation={navigation} />
+      <Header navigation={navigation} title={route.params?.section} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {post.primaryCategory ? (
           <View style={styles.catChip}>
@@ -211,7 +211,7 @@ const PostDetailScreen = ({ navigation, route }) => {
               <TouchableOpacity
                 key={r._id}
                 style={styles.relatedItem}
-                onPress={() => navigation.push('PostDetail', { slug: r.slug, title: loc(r.title) })}
+                onPress={() => navigation.push('PostDetail', { slug: r.slug, title: loc(r.title), section: route.params?.section })}
               >
                 {r.featuredImage ? (
                   <Image source={{ uri: r.featuredImage }} style={styles.relatedThumb} />
@@ -230,14 +230,14 @@ const PostDetailScreen = ({ navigation, route }) => {
   );
 };
 
-const Header = ({ navigation }) => {
+const Header = ({ navigation, title }) => {
   const headerPadding = useHeaderPadding();
   return (
     <View style={[styles.header, headerPadding]}>
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
         <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
       </TouchableOpacity>
-      <Text style={styles.headerTitle}>Article</Text>
+      <Text style={styles.headerTitle}>{title || 'Article'}</Text>
       <View style={{ width: 28 }} />
     </View>
   );

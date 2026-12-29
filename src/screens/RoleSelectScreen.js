@@ -43,7 +43,7 @@ const RoleSelectScreen = ({ navigation }) => {
       <View style={styles.header}>
         <Text style={styles.title}>JOIN THE STRUGGLE</Text>
         <Text style={styles.subtitle}>
-          Choose how you want to be part of Greater Pakistan. You can switch later by applying for membership.
+          Choose how you want to be part of Aam Loeg Itehad. You can switch later by applying for membership.
         </Text>
       </View>
 

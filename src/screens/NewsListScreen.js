@@ -23,7 +23,7 @@ const formatDate = (iso) => {
 
 const PAGE_LIMIT = 15;
 
-const NewsListScreen = ({ navigation }) => {
+const NewsListScreen = ({ navigation, embedded }) => {
   const headerPadding = useHeaderPadding();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
@@ -100,13 +100,15 @@ const NewsListScreen = ({ navigation }) => {
 
   return (
     <View style={styles.page}>
-      <View style={[styles.header, headerPadding]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>News</Text>
-        <View style={{ width: 28 }} />
-      </View>
+      {embedded ? null : (
+        <View style={[styles.header, headerPadding]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>News</Text>
+          <View style={{ width: 28 }} />
+        </View>
+      )}
 
       {loading ? (
         <View style={styles.center}>

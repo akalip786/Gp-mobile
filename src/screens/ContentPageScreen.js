@@ -22,7 +22,7 @@ const formatDate = (iso) => {
 
 const ContentPageScreen = ({ navigation, route }) => {
   const headerPadding = useHeaderPadding();
-  const { slug, fallbackTitle } = route.params || {};
+  const { slug, fallbackTitle, fallbackBody, action } = route.params || {};
 
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -33,19 +33,20 @@ const ContentPageScreen = ({ navigation, route }) => {
     try {
       setError('');
       const data = await fetchContentPage(slug);
-      setPage(data);
-    } catch (err) {
-      const status = err?.response?.status;
-      if (status === 404) {
-        setError(`This page hasn't been published yet. Please check back soon.`);
+      if (data) {
+        setPage(data);
+      } else if (fallbackBody) {
+        setPage({ title: fallbackTitle, body: fallbackBody });
       } else {
-        setError(err?.toString() || 'Unable to load this page.');
+        setError("This page hasn't been published yet. Please check back soon.");
       }
+    } catch (err) {
+      setError(err?.toString() || 'Unable to load this page.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [slug]);
+  }, [slug, fallbackTitle, fallbackBody]);
 
   useEffect(() => {
     load();
@@ -93,6 +94,15 @@ const ContentPageScreen = ({ navigation, route }) => {
             </View>
           ) : null}
           <Text style={styles.body}>{page.body}</Text>
+          {action ? (
+            <TouchableOpacity
+              style={styles.actionBtn}
+              onPress={() => navigation.navigate(action.screen)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.actionText}>{action.label}</Text>
+            </TouchableOpacity>
+          ) : null}
         </ScrollView>
       ) : null}
     </View>
@@ -145,6 +155,14 @@ const styles = StyleSheet.create({
     color: theme.colors.textHigh,
     lineHeight: 24,
   },
+  actionBtn: {
+    marginTop: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.radius.button,
+    backgroundColor: theme.colors.primary,
+    alignItems: 'center',
+  },
+  actionText: { color: theme.colors.surface, fontSize: theme.fontSize.label, fontWeight: theme.fontWeight.bold },
   center: {
     flex: 1,
     alignItems: 'center',

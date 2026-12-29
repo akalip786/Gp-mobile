@@ -312,7 +312,7 @@ const EventDetailScreen = ({ navigation, route }) => {
         visible={lockedVisible}
         onClose={() => setLockedVisible(false)}
         onJoin={handleJoinFromModal}
-        ctaLabel={mode === 'guest' || mode === 'signedOut' ? 'Join GP Now' : 'Become a Member'}
+        ctaLabel={mode === 'guest' || mode === 'signedOut' ? 'Join Now' : 'Become a Member'}
         subtitle="Reserving spots, liking, commenting, and sharing events are reserved for approved members."
       />
     </KeyboardAvoidingView>

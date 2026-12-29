@@ -3,7 +3,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet, Pressable } from 'reac
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import theme from '../config/theme';
 
-const MemberExclusiveModal = ({ visible, onClose, onJoin, ctaLabel = 'Join GP Now', subtitle }) => {
+const MemberExclusiveModal = ({ visible, onClose, onJoin, ctaLabel = 'Join Now', subtitle }) => {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
@@ -19,7 +19,7 @@ const MemberExclusiveModal = ({ visible, onClose, onJoin, ctaLabel = 'Join GP No
           <Text style={styles.title}>Member Exclusive</Text>
           <Text style={styles.body}>
             {subtitle ||
-              'This feature is reserved for registered members of GREATER PAKISTAN. Help us build a stronger Pakistan by joining today.'}
+              'This feature is reserved for registered members of Aam Loeg Itehad. Help us build a stronger Pakistan by joining today.'}
           </Text>
 
           <TouchableOpacity style={styles.cta} onPress={onJoin} activeOpacity={0.85}>

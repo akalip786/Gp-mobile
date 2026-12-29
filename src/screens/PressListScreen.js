@@ -119,7 +119,7 @@ const PressListScreen = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Press Conferences</Text>
+        <Text style={styles.headerTitle}>Media</Text>
         <View style={{ width: 28 }} />
       </View>
 

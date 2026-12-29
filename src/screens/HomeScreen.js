@@ -6,31 +6,18 @@ import { AuthContext } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { fetchActiveQuotes } from '../services/quoteService';
 import FeatureTile from '../components/FeatureTile';
-import MemberExclusiveModal from '../components/MemberExclusiveModal';
+import SideMenu from '../components/SideMenu';
 import { isApprovedMember as checkApprovedMember } from '../utils/membership';
+import { PARTY_NAME } from '../config/membership';
+import { SECTIONS } from '../config/sections';
 import theme from '../config/theme';
 import useHeaderPadding from '../hooks/useHeaderPadding';
-
-const FEATURES = [
-  { id: 'news', title: 'Read News', icon: 'newspaper-variant-outline', tint: '#E0F2FE', memberOnly: false },
-  { id: 'articles', title: 'Articles', icon: 'text-box-outline', tint: '#EAF4EE', memberOnly: false },
-  { id: 'blog', title: 'Blog', icon: 'post-outline', tint: '#FEF3C7', memberOnly: false },
-  { id: 'press', title: 'Press Conferences', icon: 'microphone', tint: '#FEE2E2', memberOnly: false, accent: true },
-  { id: 'campaigns', title: 'Campaigns', icon: 'bullhorn-outline', tint: '#EDE9FE', memberOnly: false },
-  { id: 'programs', title: 'Programs', icon: 'briefcase-outline', tint: '#DCFCE7', memberOnly: false },
-  { id: 'infobase', title: 'Information Base', icon: 'book-open-variant', tint: '#CFFAFE', memberOnly: false },
-  { id: 'events', title: 'Explore Events', icon: 'calendar-month-outline', tint: '#FFE4E6', memberOnly: false },
-  { id: 'votes', title: 'Votes & Surveys', icon: 'poll', tint: '#F7EFD9', memberOnly: false },
-  { id: 'manifesto', title: 'Review Manifesto', icon: 'file-document-outline', tint: '#F1F5F9', memberOnly: false },
-  { id: 'vision', title: 'Vision & Mission', icon: 'eye-outline', tint: '#E0F2FE', memberOnly: false },
-  { id: 'party-structure', title: 'Party Structure', icon: 'sitemap-outline', tint: '#F1F5F9', memberOnly: true },
-];
 
 const HomeScreen = ({ navigation }) => {
   const { user, mode, signOut, refreshProfile } = useContext(AuthContext);
   const headerPadding = useHeaderPadding();
   const { lang, toggleLang, loc } = useLanguage();
-  const [lockedVisible, setLockedVisible] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [todayMsg, setTodayMsg] = useState(null);
 
@@ -62,7 +49,7 @@ const HomeScreen = ({ navigation }) => {
     if (!user?.referralCode) return;
     try {
       await Share.share({
-        message: `Join Greater Pakistan with my referral code: ${user.referralCode}\n\nDownload the GP app and use this code when registering as a member.`,
+        message: `Join ${PARTY_NAME} with my referral code: ${user.referralCode}\n\nDownload the ${PARTY_NAME} app and use this code when registering as a member.`,
       });
     } catch (err) {
       // User dismissed the sheet or sharing isn't available — no-op.
@@ -88,57 +75,9 @@ const HomeScreen = ({ navigation }) => {
 
   const avatarLetter = isGuest ? 'G' : (user?.fullName?.[0] || 'S').toUpperCase();
 
-  const POST_SECTIONS = {
-    articles: { type: 'article', title: 'Articles' },
-    blog: { type: 'blog', title: 'Blog' },
-    campaigns: { type: 'campaign', title: 'Campaigns & Movements' },
-    programs: { type: 'program', title: 'Programs & Projects' },
-    infobase: { type: 'infobase', title: 'Information Base' },
-  };
-
-  const handleTilePress = (feature) => {
-    if (feature.memberOnly && !isApprovedMember) {
-      setLockedVisible(true);
-      return;
-    }
-    if (POST_SECTIONS[feature.id]) {
-      navigation.navigate('PostList', POST_SECTIONS[feature.id]);
-      return;
-    }
-    if (feature.id === 'news') {
-      navigation.navigate('NewsList');
-      return;
-    }
-    if (feature.id === 'press') {
-      navigation.navigate('PressList');
-      return;
-    }
-    if (feature.id === 'events') {
-      navigation.navigate('EventList');
-      return;
-    }
-    if (feature.id === 'votes') {
-      navigation.navigate('PollList');
-      return;
-    }
-    if (feature.id === 'manifesto') {
-      navigation.navigate('ContentPage', { slug: 'manifesto', fallbackTitle: 'Manifesto' });
-      return;
-    }
-    if (feature.id === 'vision') {
-      navigation.navigate('ContentPage', { slug: 'vision-mission', fallbackTitle: 'Vision & Mission' });
-      return;
-    }
-    Alert.alert(feature.title, 'Coming soon');
-  };
-
-  const handleJoinGP = () => {
-    setLockedVisible(false);
-    if (isGuest) {
-      navigation.navigate('Signup', { role: 'member' });
-    } else {
-      navigation.navigate('Profile');
-    }
+  const openSection = ({ screen, params }) => {
+    setMenuVisible(false);
+    navigation.navigate(screen, params);
   };
 
   const goToChat = () => {
@@ -153,20 +92,30 @@ const HomeScreen = ({ navigation }) => {
     }
   };
 
-  const handleExit = () => {
-    Alert.alert(
-      isGuest ? 'Exit Guest Mode' : 'Log Out',
-      isGuest ? 'Leave guest mode and return to login?' : 'Sign out of your account?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Yes', style: 'destructive', onPress: () => signOut() },
-      ],
-    );
+  const handleSignInOut = () => {
+    setMenuVisible(false);
+    if (isGuest) {
+      signOut(); // leaves guest mode and opens the login screen
+      return;
+    }
+    Alert.alert('Sign Out', 'Sign out of your account?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Yes', style: 'destructive', onPress: () => signOut() },
+    ]);
   };
 
   return (
     <View style={styles.page}>
       <View style={[styles.header, headerPadding]}>
+        <TouchableOpacity
+          style={styles.menuButton}
+          onPress={() => setMenuVisible(true)}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Open menu"
+        >
+          <MaterialCommunityIcons name="menu" size={24} color={theme.colors.textHigh} />
+        </TouchableOpacity>
         <TouchableOpacity
           style={[styles.avatar, isGuest && styles.avatarGuest]}
           onPress={goToProfile}
@@ -189,9 +138,6 @@ const HomeScreen = ({ navigation }) => {
               <MaterialCommunityIcons name="chat-outline" size={20} color={theme.colors.textHigh} />
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={styles.exitButton} onPress={handleExit}>
-            <Text style={styles.exitText}>{isGuest ? 'Exit Guest' : 'Log Out'}</Text>
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -229,7 +175,7 @@ const HomeScreen = ({ navigation }) => {
           <Text style={styles.welcomeSubtitle}>
             {isApprovedMember
               ? 'Full member access. Explore all features below.'
-              : 'Explore public content. Member-only features are locked.'}
+              : 'Explore the party, its news and its activities.'}
           </Text>
         </View>
 
@@ -244,7 +190,7 @@ const HomeScreen = ({ navigation }) => {
         ) : null}
 
         <View style={styles.gridRows}>
-          {FEATURES.reduce((rows, feature, i) => {
+          {SECTIONS.reduce((rows, feature, i) => {
             if (i % 2 === 0) rows.push([feature]);
             else rows[rows.length - 1].push(feature);
             return rows;
@@ -256,31 +202,22 @@ const HomeScreen = ({ navigation }) => {
                   title={feature.title}
                   icon={feature.icon}
                   tint={feature.tint}
-                  accent={feature.accent}
-                  locked={feature.memberOnly && !isApprovedMember}
-                  onPress={() => handleTilePress(feature)}
+                  onPress={() => openSection(feature)}
                 />
               ))}
-              {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
+              {row.length === 1 ? <View style={styles.emptyTile} /> : null}
             </View>
           ))}
         </View>
       </ScrollView>
 
-      <MemberExclusiveModal
-        visible={lockedVisible}
-        onClose={() => setLockedVisible(false)}
-        onJoin={handleJoinGP}
-        ctaLabel={
-          isGuest ? 'Join GP Now' : isPending ? 'View My Application' : 'Become a Member'
-        }
-        subtitle={
-          isPending
-            ? 'Your member application is under review. You will gain access once an admin approves it.'
-            : isGuest
-              ? undefined
-              : 'This feature is reserved for approved members. Submit your member application from your profile to unlock.'
-        }
+      <SideMenu
+        visible={menuVisible}
+        userName={isGuest ? 'Guest' : user?.fullName}
+        isGuest={isGuest}
+        onClose={() => setMenuVisible(false)}
+        onSelect={openSection}
+        onSignInOut={handleSignInOut}
       />
     </View>
   );
@@ -338,6 +275,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
   },
+  menuButton: {
+    width: 40,
+    height: 40,
+    borderRadius: theme.radius.button,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.surface,
+  },
   chatButton: {
     width: 40,
     height: 40,
@@ -387,18 +334,6 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.75)',
     fontSize: theme.fontSize.small,
     marginTop: 8,
-  },
-  exitButton: {
-    paddingVertical: 8,
-    paddingHorizontal: theme.spacing.md,
-    borderRadius: theme.radius.button,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  exitText: {
-    fontSize: theme.fontSize.small,
-    color: theme.colors.textHigh,
-    fontWeight: theme.fontWeight.semi,
   },
   pendingBanner: {
     flexDirection: 'row',
@@ -464,6 +399,8 @@ const styles = StyleSheet.create({
   gridRows: {
     gap: theme.spacing.md,
   },
+  // Same padding and border as FeatureTile, so a tile alone in its row keeps its size.
+  emptyTile: { flex: 1, padding: theme.spacing.md, borderWidth: 1, borderColor: 'transparent' },
   row: {
     flexDirection: 'row',
     gap: theme.spacing.md,

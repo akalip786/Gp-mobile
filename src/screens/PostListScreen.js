@@ -17,7 +17,7 @@ import useHeaderPadding from '../hooks/useHeaderPadding';
 
 const PAGE_LIMIT = 15;
 
-const PostListScreen = ({ navigation, route }) => {
+const PostListScreen = ({ navigation, route, embedded }) => {
   const headerPadding = useHeaderPadding();
   const { type, title } = route.params || {};
   const { loc } = useLanguage();
@@ -71,7 +71,7 @@ const PostListScreen = ({ navigation, route }) => {
       <TouchableOpacity
         style={styles.card}
         activeOpacity={0.85}
-        onPress={() => navigation.navigate('PostDetail', { slug: item.slug, title: loc(item.title) })}
+        onPress={() => navigation.navigate('PostDetail', { slug: item.slug, title: loc(item.title), section: title })}
       >
         {item.featuredImage ? (
           <Image source={{ uri: item.featuredImage }} style={styles.image} />
@@ -110,13 +110,15 @@ const PostListScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.page}>
-      <View style={[styles.header, headerPadding]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{title || 'Content'}</Text>
-        <View style={{ width: 28 }} />
-      </View>
+      {embedded ? null : (
+        <View style={[styles.header, headerPadding]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <MaterialCommunityIcons name="chevron-left" size={28} color={theme.colors.textHigh} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{title || 'Content'}</Text>
+          <View style={{ width: 28 }} />
+        </View>
+      )}
 
       {loading ? (
         <View style={styles.center}>

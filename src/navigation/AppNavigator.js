@@ -19,6 +19,8 @@ import PostListScreen from '../screens/PostListScreen';
 import PostDetailScreen from '../screens/PostDetailScreen';
 import PollListScreen from '../screens/PollListScreen';
 import ContentPageScreen from '../screens/ContentPageScreen';
+import TabbedListScreen from '../screens/TabbedListScreen';
+import ContactScreen from '../screens/ContactScreen';
 import ChatScreen from '../screens/ChatScreen';
 import AdminChatListScreen from '../screens/AdminChatListScreen';
 import colors from '../config/colors';
@@ -50,6 +52,8 @@ const AppNavigator = () => {
             <Stack.Screen name="PostList" component={PostListScreen} />
             <Stack.Screen name="PostDetail" component={PostDetailScreen} />
             <Stack.Screen name="PollList" component={PollListScreen} />
+            <Stack.Screen name="TabbedList" component={TabbedListScreen} />
+            <Stack.Screen name="Contact" component={ContactScreen} />
             <Stack.Screen name="ContentPage" component={ContentPageScreen} />
             <Stack.Screen name="Chat" component={ChatScreen} />
             <Stack.Screen name="AdminChatList" component={AdminChatListScreen} />
@@ -66,6 +70,8 @@ const AppNavigator = () => {
             <Stack.Screen name="PostList" component={PostListScreen} />
             <Stack.Screen name="PostDetail" component={PostDetailScreen} />
             <Stack.Screen name="PollList" component={PollListScreen} />
+            <Stack.Screen name="TabbedList" component={TabbedListScreen} />
+            <Stack.Screen name="Contact" component={ContactScreen} />
             <Stack.Screen name="ContentPage" component={ContentPageScreen} />
             <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
             <Stack.Screen name="Signup" component={SignupScreen} />
