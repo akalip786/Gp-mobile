@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -128,11 +128,47 @@ const SIGNATURE_STYLE = `
   body, html { height: 100%; margin: 0; }
 `;
 
+// The pad can lose its background if it is resized mid-stroke, and transparent
+// PNGs look black in many viewers. Always export on solid white.
+const EXPORT_ON_WHITE = `
+  signaturePad.toDataURL = function (type) {
+    var source = this.canvas;
+    var output = document.createElement('canvas');
+    output.width = source.width;
+    output.height = source.height;
+    var context = output.getContext('2d');
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(0, 0, output.width, output.height);
+    context.drawImage(source, 0, 0);
+    return output.toDataURL(type);
+  };
+  true;
+`;
+
+// Time for the modal to finish sliding in and the pad to take its final size.
+const PAD_SETTLE_MS = 400;
+
 /** Value is a PNG data URI. Signing happens in a modal so the form doesn't scroll under the finger. */
 export const SignatureField = ({ label, required, value, onChange }) => {
   const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const pad = useRef(null);
+  const settleTimer = useRef(null);
   const insets = useSafeAreaInsets(); // SafeAreaView gets no insets inside a Modal
+
+  const close = () => {
+    clearTimeout(settleTimer.current);
+    setReady(false);
+    setOpen(false);
+  };
+
+  // Strokes drawn while the pad is still opening come out distorted.
+  const handlePadLoaded = () => {
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setReady(true), PAD_SETTLE_MS);
+  };
+
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
 
   return (
     <View style={styles.group}>
@@ -153,24 +189,26 @@ export const SignatureField = ({ label, required, value, onChange }) => {
         )}
       </TouchableOpacity>
 
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType="slide" onRequestClose={close}>
         <View style={[styles.modal, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
           <Text style={styles.modalTitle}>Sign inside the box</Text>
-          <View style={styles.pad}>
+          <View style={styles.pad} pointerEvents={ready ? 'auto' : 'none'}>
             <SignatureCanvas
               ref={pad}
               webStyle={SIGNATURE_STYLE}
               backgroundColor="#FFFFFF"
               penColor="#14181F"
+              webviewProps={{ injectedJavaScript: EXPORT_ON_WHITE }}
+              onLoadEnd={handlePadLoaded}
               onOK={(image) => {
                 onChange(image);
-                setOpen(false);
+                close();
               }}
               onEmpty={() => Alert.alert('Signature required', 'Please sign before saving.')}
             />
           </View>
           <View style={styles.modalActions}>
-            <TouchableOpacity style={styles.modalButton} onPress={() => setOpen(false)}>
+            <TouchableOpacity style={styles.modalButton} onPress={close}>
               <Text style={styles.modalButtonText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.modalButton} onPress={() => pad.current?.clearSignature()}>
